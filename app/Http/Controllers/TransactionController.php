@@ -58,4 +58,30 @@ class TransactionController extends Controller
         $transaction->delete();
         return redirect()->route('transactions.index')->with('success', 'Transaction deleted successfully.');
     }
+
+    public function dashboard()
+    {
+        $transactions = Transaction::orderBy('date', 'asc')->get();
+
+        $balance = 0;
+        $chartData = $transactions->map(function ($t) use (&$balance) {
+            if ($t->type === 'income') {
+                $balance += $t->amount;
+            } else {
+                $balance -= $t->amount;
+            }
+
+            return [
+                'date' => $t->date,
+                'balance' => $balance
+            ];
+        });
+
+        $totalIncome = Transaction::where('type', 'income')->sum('amount');
+        $totalExpense = Transaction::where('type', 'expense')->sum('amount');
+        $currentBalance = $totalIncome - $totalExpense;
+
+        return view('transactions.dashboard', compact('chartData', 'totalIncome', 'totalExpense', 'currentBalance'));
+    }
+
 }

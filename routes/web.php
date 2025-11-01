@@ -8,3 +8,5 @@ Route::get('/', function () {
 });
 
 Route::resource('transactions', TransactionController::class);
+Route::get('/dashboard', [TransactionController::class, 'dashboard'])->name('transactions.dashboard');
+
